@@ -64,7 +64,7 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Gran Fondo Bike Tour</h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              Airtable Live
+              Airtable Live (Optimizado)
             </span>
           </div>
           <p class="text-sm text-slate-400 mt-1">Gestión operativa de citas de servicio técnico y mantenimiento de bicicletas</p>
@@ -160,13 +160,13 @@
   </main>
 
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-    <p>Gran Fondo Bike Tour &bull; Conexión Segura vía Render Backend &bull; Cero Claves Expuestas</p>
+    <p>Gran Fondo Bike Tour &bull; Conexión Segura vía Render Backend &bull; Consumo Optimizado de API</p>
   </footer>
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
     const API_BASE_URL = "/api/citas";
-    const POLL_INTERVAL = 6000; // Actualización cada 6 segundos
+    const POLL_INTERVAL = 15000; // Intervalo optimizado a 15 segundos para ahorrar cuota de API
 
     let knownRecordIds = new Set();
     let isInitialLoad = true;
@@ -176,10 +176,35 @@
       lucide.createIcons();
       fetchAirtableRecords(true);
 
+      // Iniciar temporizador de sondeo
+      startPolling();
+
+      // OPTIMIZACIÓN: Pausar sondeo cuando la pestaña se oculta o minimiza
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          // Pestaña inactiva: pausar consultas a Airtable
+          stopPolling();
+        } else {
+          // Pestaña visible de nuevo: consultar de inmediato y reiniciar temporizador
+          fetchAirtableRecords(false);
+          startPolling();
+        }
+      });
+    });
+
+    function startPolling() {
+      stopPolling();
       pollTimer = setInterval(() => {
         fetchAirtableRecords(false);
       }, POLL_INTERVAL);
-    });
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
 
     async function fetchAirtableRecords(manual = false) {
       const refreshIcon = document.getElementById('refreshIcon');
