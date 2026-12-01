@@ -14,7 +14,7 @@ const AIRTABLE_TABLE_NAME = process.env.AIRTABLE_TABLE_NAME || 'Citas';
 app.use(cors());
 app.use(express.json());
 
-// Servir archivos estáticos desde /public y desde la raíz
+// Servir archivos estáticos
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(path.join(__dirname)));
 
@@ -47,17 +47,40 @@ async function fetchTableRecords(tableName) {
   }
 }
 
-// 1. OBTENER Y ENRIQUECER TODAS LAS CITAS (GET /api/citas)
-app.get('/api/citas', async (req, res) => {
-  try {
-    const [citasRecords, clientesRecords, tecnicosRecords] = await Promise.all([
-      fetchTableRecords(AIRTABLE_TABLE_NAME),
+// =========================================================================
+// SISTEMA DE CACHÉ EN MEMORIA (Clientes y Técnicos durante 3 minutos)
+// =========================================================================
+let cachedClientes = null;
+let cachedTecnicos = null;
+let lastCacheTime = 0;
+const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutos
+
+async function getAuxiliaryTables() {
+  const now = Date.now();
+  if (!cachedClientes || !cachedTecnicos || (now - lastCacheTime > CACHE_TTL_MS)) {
+    const [clientes, tecnicos] = await Promise.all([
       fetchTableRecords('Clientes'),
       fetchTableRecords('Tecnicos')
     ]);
+    cachedClientes = clientes;
+    cachedTecnicos = tecnicos;
+    lastCacheTime = now;
+  }
+  return { clientes: cachedClientes, tecnicos: cachedTecnicos };
+}
 
+// 1. OBTENER Y ENRIQUECER TODAS LAS CITAS (GET /api/citas)
+app.get('/api/citas', async (req, res) => {
+  try {
+    // 1 sola llamada a Airtable en tiempo real para las Citas
+    const citasRecords = await fetchTableRecords(AIRTABLE_TABLE_NAME);
+
+    // Clientes y Técnicos se leen desde la memoria caché
+    const { clientes, tecnicos } = await getAuxiliaryTables();
+
+    // Crear mapas de búsqueda rápida por recId
     const clientesMap = {};
-    clientesRecords.forEach(c => {
+    clientes.forEach(c => {
       const f = c.fields || {};
       clientesMap[c.id] = {
         nombre: f['Nombre'] || f['Cliente'] || f['Name'] || '',
@@ -66,16 +89,18 @@ app.get('/api/citas', async (req, res) => {
     });
 
     const tecnicosMap = {};
-    tecnicosRecords.forEach(t => {
+    tecnicos.forEach(t => {
       const f = t.fields || {};
       tecnicosMap[t.id] = {
         nombre: f['Nombre'] || f['Tecnico'] || f['Técnico'] || f['Name'] || ''
       };
     });
 
+    // Enriquecer cada cita resolviendo los nombres reales
     const enrichedRecords = citasRecords.map(cita => {
       const fields = { ...cita.fields };
 
+      // Resolver Cliente y Teléfono
       if (Array.isArray(fields['Cliente']) && fields['Cliente'].length > 0) {
         const clienteId = fields['Cliente'][0];
         if (clientesMap[clienteId]) {
@@ -84,6 +109,7 @@ app.get('/api/citas', async (req, res) => {
         }
       }
 
+      // Resolver Técnico
       if (Array.isArray(fields['Tecnico']) && fields['Tecnico'].length > 0) {
         const tecnicoId = fields['Tecnico'][0];
         if (tecnicosMap[tecnicoId]) {
@@ -127,20 +153,18 @@ app.patch('/api/citas/:id', async (req, res) => {
     }
 
     const data = await response.json();
-    res.json(data);
+        res.json(data);
   } catch (error) {
     console.error('Error al actualizar cita en Airtable:', error);
     res.status(500).json({ error: 'Error interno al actualizar la cita' });
   }
 });
 
-// 3. RUTA COMODÍN ULTRA-RESILIENTE (Busca index.html en /public o en la raíz)
+// 3. RUTA COMODÍN (Busca index.html en /public o en la raíz)
 app.get('*', (req, res) => {
   const possiblePaths = [
     path.join(__dirname, 'public', 'index.html'),
-    path.join(__dirname, 'public', 'Index.html'),
-    path.join(__dirname, 'index.html'),
-    path.join(__dirname, 'Index.html')
+    path.join(__dirname, 'index.html')
   ];
 
   for (const filePath of possiblePaths) {
@@ -149,24 +173,7 @@ app.get('*', (req, res) => {
     }
   }
 
-  // Diagnóstico visual si no se encuentra el archivo
-  try {
-    const rootFiles = fs.readdirSync(__dirname);
-    let publicFiles = [];
-    if (fs.existsSync(path.join(__dirname, 'public'))) {
-      publicFiles = fs.readdirSync(path.join(__dirname, 'public'));
-    }
-    return res.status(404).send(`
-         <div style="font-family: sans-serif; padding: 40px; background: #0f172a; color: #f8fafc; min-height: 100vh;">
-        <h2 style="color: #f87171;">⚠️ Archivo index.html no encontrado</h2>
-        <p>El servidor está funcionando, pero no encontró <code>index.html</code> en <code>/public</code> ni en la raíz.</p>
-        <p><strong>Archivos encontrados en la raíz:</strong> ${rootFiles.join(', ')}</p>
-        <p><strong>Archivos encontrados en /public:</strong> ${publicFiles.length > 0 ? publicFiles.join(', ') : '(carpeta no existe o vacía)'}</p>
-      </div>
-    `);
-  } catch (err) {
-    return res.status(404).send('No se encontró index.html');
-  }
+  res.status(404).send('Error: Archivo index.html no encontrado');
 });
 
 app.listen(PORT, () => {
