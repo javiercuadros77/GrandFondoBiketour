@@ -31,16 +31,6 @@
 </head>
 
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
-<!-- Esto es lo que el usuario verá para cambiar de idioma manualmente -->
-<select id="lang-selector" onchange="setLanguage(this.value)">
-    <option value="es">Español</option>
-    <option value="en">English</option>
-</select>
-      <ul>
-        <li data-key="status1">Pendiente</li>
-        <li data-key="status2">Confirmada</li>
-        <li data-key="status3">Completada (Últimas 3)</li>
-    </ul>
   <!-- ================= BANNER EN TIEMPO REAL (PARTE SUPERIOR) ================= -->
   <div id="liveBanner" class="hidden bg-emerald-600 text-white px-4 py-3 shadow-lg transition-all duration-500 ease-in-out sticky top-0 z-50 flex items-center justify-between border-b border-emerald-400">
     <div class="flex items-center gap-3 max-w-6xl mx-auto w-full">
