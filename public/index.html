@@ -29,8 +29,18 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
 
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+<!-- Esto es lo que el usuario verá para cambiar de idioma manualmente -->
+<select id="lang-selector" onchange="setLanguage(this.value)">
+    <option value="es">Español</option>
+    <option value="en">English</option>
+</select>
+      <ul>
+        <li data-key="status1">Pendiente</li>
+        <li data-key="status2">Confirmada</li>
+        <li data-key="status3">Completada (Últimas 3)</li>
+    </ul>
   <!-- ================= BANNER EN TIEMPO REAL (PARTE SUPERIOR) ================= -->
   <div id="liveBanner" class="hidden bg-emerald-600 text-white px-4 py-3 shadow-lg transition-all duration-500 ease-in-out sticky top-0 z-50 flex items-center justify-between border-b border-emerald-400">
     <div class="flex items-center gap-3 max-w-6xl mx-auto w-full">
@@ -544,5 +554,29 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+  <!-- [INSERTA TODO ESTE BLOQUE AQUÍ, ANTES DE </body>] -->
+    <script>
+        const translations = {
+            "es": { "status1": "Pendiente", "status2": "Confirmada", "status3": "Completada (Últimas 3)" },
+            "en": { "status1": "Pending", "status2": "Confirmed", "status3": "Completed (Last 3)" }
+        };
+
+        function setLanguage(lang) {
+            localStorage.setItem('preferredLang', lang);
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                el.innerText = translations[lang][key];
+            });
+        }
+
+        window.onload = () => {
+            const savedLang = localStorage.getItem('preferredLang');
+            const browserLang = navigator.language.startsWith('en') ? 'en' : 'es';
+            const langToUse = savedLang || browserLang;
+            document.getElementById('lang-selector').value = langToUse;
+            setLanguage(langToUse);
+        };
+    </script>
+</body>
 </body>
 </html>
