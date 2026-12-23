@@ -13,8 +13,15 @@
 
   <style>
     @keyframes pulse-glow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.02); }
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.85;
+        transform: scale(1.02);
+      }
     }
 
     .animate-new-badge {
@@ -34,59 +41,103 @@
       background: rgba(255, 255, 255, 0.2);
       border-radius: 8px;
     }
+
+    #clientModal {
+      width: calc(100% - 2rem);
+      max-width: 28rem;
+      max-height: calc(100vh - 2rem);
+    }
+
+    #clientModal::backdrop {
+      background: rgba(2, 6, 23, 0.8);
+    }
   </style>
 </head>
 
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
 
   <!-- ================= BANNER EN TIEMPO REAL ================= -->
-  <div id="liveBanner" class="hidden bg-emerald-600 text-white px-4 py-3 shadow-lg transition-all duration-500 ease-in-out sticky top-0 z-50 flex items-center justify-between border-b border-emerald-400">
+  <div
+    id="liveBanner"
+    class="hidden bg-emerald-600 text-white px-4 py-3 shadow-lg transition-all duration-500 ease-in-out sticky top-0 z-50 flex items-center justify-between border-b border-emerald-400"
+  >
     <div class="flex items-center gap-3 max-w-6xl mx-auto w-full">
       <span class="p-2 bg-emerald-800 rounded-full animate-bounce">
         <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
       </span>
+
       <div>
         <p class="font-bold text-sm tracking-wide uppercase text-emerald-200">
           ¡Nueva Cita Registrada en Tiempo Real!
         </p>
-        <p id="liveBannerText" class="text-xs sm:text-sm text-white font-medium"></p>
+        <p
+          id="liveBannerText"
+          class="text-xs sm:text-sm text-white font-medium"
+        ></p>
       </div>
     </div>
-    <button onclick="dismissBanner()" class="text-emerald-100 hover:text-white p-1 rounded-md hover:bg-emerald-700" aria-label="Cerrar aviso">
+
+    <button
+      type="button"
+      onclick="dismissBanner()"
+      aria-label="Cerrar aviso"
+      class="text-emerald-100 hover:text-white p-1 rounded-md hover:bg-emerald-700"
+    >
       <i data-lucide="x" class="w-5 h-5"></i>
     </button>
   </div>
 
   <!-- ================= HEADER HERO ================= -->
   <header class="relative bg-slate-900 border-b border-slate-800 overflow-hidden shadow-2xl">
-    <div class="absolute inset-0 z-0 opacity-25 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1920&q=80');"></div>
+    <div
+      class="absolute inset-0 z-0 opacity-25 bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1920&q=80');"
+    ></div>
+
     <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent z-0"></div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-emerald-500 p-0.5 shadow-lg shadow-emerald-500/10 flex items-center justify-center">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-emerald-500 p-0.5 shadow-lg shadow-emerald-500/10 flex items-center justify-center shrink-0">
           <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
             <i data-lucide="bike" class="w-8 h-8 text-emerald-400"></i>
           </div>
         </div>
+
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Gran Fondo Bike Tour
             </h1>
+
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               Live
             </span>
           </div>
+
           <p class="text-sm text-slate-400 mt-1">
             Gestión operativa de citas de servicio técnico y mantenimiento de bicicletas
           </p>
         </div>
       </div>
 
+      <!-- Acciones rápidas -->
       <div class="flex items-center gap-3">
-        <button onclick="fetchAirtableRecords(true)" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition">
+        <button
+          type="button"
+          onclick="openClientModal()"
+          class="inline-flex items-center gap-2 px-3 py-2 bg-slate-800/70 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          Nuevo cliente
+        </button>
+
+        <button
+          type="button"
+          onclick="fetchAirtableRecords(true)"
+          class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition whitespace-nowrap"
+        >
           <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
           Sincronizar
         </button>
@@ -98,39 +149,55 @@
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full">
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-      <!-- Completadas + Canceladas: izquierda -->
-      <div class="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-          </div>
-          <span class="text-xs uppercase font-semibold text-emerald-300">
-            Completadas / Canceladas
-          </span>
-        </div>
-        <span id="countCompletada" class="text-xl font-bold text-emerald-400">0</span>
-      </div>
-
-      <!-- Pendientes -->
+      <!-- CONTADOR 1: PENDIENTES -->
       <div class="bg-amber-950/20 border border-amber-500/20 rounded-xl p-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <i data-lucide="clock" class="w-4 h-4"></i>
           </div>
-          <span class="text-xs uppercase font-semibold text-amber-300">Pendientes</span>
+
+          <span class="text-xs uppercase font-semibold text-amber-300">
+            Pendientes
+          </span>
         </div>
-        <span id="countPendiente" class="text-xl font-bold text-amber-400">0</span>
+
+        <span id="countPendiente" class="text-xl font-bold text-amber-400">
+          0
+        </span>
       </div>
 
-      <!-- Confirmadas -->
+      <!-- CONTADOR 2: CONFIRMADAS -->
       <div class="bg-blue-950/20 border border-blue-500/20 rounded-xl p-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
           </div>
-          <span class="text-xs uppercase font-semibold text-blue-300">Confirmadas</span>
+
+          <span class="text-xs uppercase font-semibold text-blue-300">
+            Confirmadas
+          </span>
         </div>
-        <span id="countConfirmada" class="text-xl font-bold text-blue-400">0</span>
+
+        <span id="countConfirmada" class="text-xl font-bold text-blue-400">
+          0
+        </span>
+      </div>
+
+      <!-- CONTADOR 3: COMPLETADAS Y CANCELADAS -->
+      <div class="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+
+          <span class="text-xs uppercase font-semibold text-emerald-300">
+            Completadas / Canceladas
+          </span>
+        </div>
+
+        <span id="countCompletada" class="text-xl font-bold text-emerald-400">
+          0
+        </span>
       </div>
 
     </div>
@@ -140,52 +207,88 @@
   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
 
-      <!-- COLUMNA 1: COMPLETADAS Y CANCELADAS -->
-      <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl flex flex-col shadow-xl overflow-hidden min-h-[580px]">
-        <div class="bg-gradient-to-r from-emerald-950/50 to-emerald-900/20 px-5 py-4 border-b border-emerald-500/20 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-3 h-3 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
-            <h2 class="text-sm font-bold tracking-wider uppercase text-emerald-200">
-              1. Completadas / Canceladas
-              <span class="text-[11px] font-normal text-emerald-400/80">(Últimas 3)</span>
-            </h2>
-          </div>
-          <span id="badgeColCompletada" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
-        </div>
-        <div id="colCompletada" class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"></div>
-      </div>
-
-      <!-- COLUMNA 2: PENDIENTES -->
+      <!-- COLUMNA 1: PENDIENTES — IZQUIERDA -->
       <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl flex flex-col shadow-xl overflow-hidden min-h-[580px]">
         <div class="bg-gradient-to-r from-amber-950/50 to-amber-900/20 px-5 py-4 border-b border-amber-500/20 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-3 h-3 rounded-full bg-amber-400 ring-4 ring-amber-400/20"></span>
+
             <h2 class="text-sm font-bold tracking-wider uppercase text-amber-200">
-              2. Pendiente
+              1. Pendiente
             </h2>
           </div>
-          <span id="badgeColPendiente" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+
+          <span
+            id="badgeColPendiente"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"
+          >
+            0
+          </span>
         </div>
-        <div id="colPendiente" class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"></div>
+
+        <div
+          id="colPendiente"
+          class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"
+        ></div>
       </div>
 
-      <!-- COLUMNA 3: CONFIRMADAS -->
+      <!-- COLUMNA 2: CONFIRMADAS — CENTRO -->
       <div class="bg-slate-900/80 border border-blue-500/30 rounded-2xl flex flex-col shadow-xl overflow-hidden min-h-[580px]">
         <div class="bg-gradient-to-r from-blue-950/50 to-blue-900/20 px-5 py-4 border-b border-blue-500/20 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-3 h-3 rounded-full bg-blue-400 ring-4 ring-blue-400/20"></span>
+
             <h2 class="text-sm font-bold tracking-wider uppercase text-blue-200">
-              3. Confirmada
+              2. Confirmada
             </h2>
           </div>
-          <span id="badgeColConfirmada" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">0</span>
+
+          <span
+            id="badgeColConfirmada"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30"
+          >
+            0
+          </span>
         </div>
-        <div id="colConfirmada" class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"></div>
+
+        <div
+          id="colConfirmada"
+          class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"
+        ></div>
+      </div>
+
+      <!-- COLUMNA 3: COMPLETADAS Y CANCELADAS — DERECHA -->
+      <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl flex flex-col shadow-xl overflow-hidden min-h-[580px]">
+        <div class="bg-gradient-to-r from-emerald-950/50 to-emerald-900/20 px-5 py-4 border-b border-emerald-500/20 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
+
+            <h2 class="text-sm font-bold tracking-wider uppercase text-emerald-200">
+              3. Completadas / Canceladas
+              <span class="text-[11px] font-normal text-emerald-400/80">
+                (Últimas 3)
+              </span>
+            </h2>
+          </div>
+
+          <span
+            id="badgeColCompletada"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+          >
+            0
+          </span>
+        </div>
+
+        <div
+          id="colCompletada"
+          class="p-4 space-y-4 flex-1 custom-scrollbar overflow-y-auto max-h-[680px]"
+        ></div>
       </div>
 
     </div>
   </main>
 
+  <!-- ================= FOOTER ================= -->
   <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
     <p>
       Gran Fondo Bike Tour &bull; Conexión Segura vía Render Backend
@@ -193,9 +296,129 @@
     </p>
   </footer>
 
+  <!-- ================= FORMULARIO NUEVO CLIENTE ================= -->
+  <dialog
+    id="clientModal"
+    aria-labelledby="clientModalTitle"
+    class="rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 p-0 shadow-2xl"
+  >
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="user-plus" class="w-5 h-5 text-emerald-400"></i>
+
+        <h2 id="clientModalTitle" class="text-sm font-bold">
+          Registrar nuevo cliente
+        </h2>
+      </div>
+
+      <button
+        id="closeClientModalButton"
+        type="button"
+        onclick="closeClientModal()"
+        aria-label="Cerrar formulario"
+        class="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition"
+      >
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form id="newClientForm" class="p-5 space-y-4">
+      <div>
+        <label
+          for="clientName"
+          class="block text-xs font-semibold text-slate-300 mb-1.5"
+        >
+          Nombre
+        </label>
+
+        <input
+          id="clientName"
+          name="nombre"
+          type="text"
+          required
+          maxlength="120"
+          autocomplete="name"
+          autofocus
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+        >
+      </div>
+
+      <div>
+        <label
+          for="clientPhone"
+          class="block text-xs font-semibold text-slate-300 mb-1.5"
+        >
+          Teléfono
+        </label>
+
+        <input
+          id="clientPhone"
+          name="telefono"
+          type="tel"
+          required
+          maxlength="30"
+          autocomplete="tel"
+          placeholder="Ej.: +57 300 123 4567"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+        >
+      </div>
+
+      <div>
+        <label
+          for="clientEmail"
+          class="block text-xs font-semibold text-slate-300 mb-1.5"
+        >
+          Email
+        </label>
+
+        <input
+          id="clientEmail"
+          name="email"
+          type="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+        >
+      </div>
+
+      <p
+        id="clientFormMessage"
+        role="status"
+        aria-live="polite"
+        class="hidden text-xs"
+      ></p>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeClientModal()"
+          class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition"
+        >
+          Cerrar
+        </button>
+
+        <button
+          id="saveClientButton"
+          type="submit"
+          class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span id="saveClientButtonText">Guardar cliente</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- ================= JAVASCRIPT ================= -->
   <script>
+    // =========================================================
+    // CONFIGURACIÓN
+    // =========================================================
+
     const API_BASE_URL = "/api/citas";
+    const CLIENTS_API_URL = "/api/clientes";
+
     const POLL_INTERVAL = 15000;
     const LIMITE_CITAS_CERRADAS = 3;
 
@@ -203,6 +426,11 @@
     let isInitialLoad = true;
     let pollTimer = null;
     let bannerTimer = null;
+    let savingClient = false;
+
+    // =========================================================
+    // INICIALIZACIÓN Y SONDEO
+    // =========================================================
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -217,10 +445,21 @@
           startPolling();
         }
       });
+
+      document.getElementById('newClientForm')
+        .addEventListener('submit', saveNewClient);
+
+      document.getElementById('clientModal')
+        .addEventListener('cancel', event => {
+          if (savingClient) {
+            event.preventDefault();
+          }
+        });
     });
 
     function startPolling() {
       stopPolling();
+
       pollTimer = setInterval(() => {
         fetchAirtableRecords(false);
       }, POLL_INTERVAL);
@@ -233,7 +472,10 @@
       }
     }
 
-    // Utilizada tanto para clasificar como para dibujar las tarjetas.
+    // =========================================================
+    // NORMALIZACIÓN DE ESTADOS
+    // =========================================================
+
     function normalizarEstado(fields = {}) {
       const valor = String(
         fields['Estado'] || fields['Status'] || 'Pendiente'
@@ -247,7 +489,10 @@
         return 'Confirmada';
       }
 
-      if (['completada', 'completado', 'cerrada', 'cerrado'].includes(valor)) {
+      if (
+        ['completada', 'completado', 'cerrada', 'cerrado']
+          .includes(valor)
+      ) {
         return 'Completada';
       }
 
@@ -255,9 +500,12 @@
         return 'Cancelada';
       }
 
-      // No presentar estados desconocidos como pendientes.
       return 'Estado no reconocido';
     }
+
+    // =========================================================
+    // CONSULTA DE CITAS
+    // =========================================================
 
     async function fetchAirtableRecords(manual = false) {
       const refreshIcon = document.getElementById('refreshIcon');
@@ -269,7 +517,10 @@
       try {
         const response = await fetch(API_BASE_URL, {
           cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json'
+          }
         });
 
         if (!response.ok) {
@@ -281,18 +532,24 @@
         const data = await response.json();
 
         if (!Array.isArray(data.records)) {
-          throw new Error('La API no devolvió una lista válida de citas.');
+          throw new Error(
+            'La API no devolvió una lista válida de citas.'
+          );
         }
 
         renderKanban(data.records);
         return true;
 
       } catch (error) {
-        console.error('Error al conectar con la API de Render:', error);
+        console.error(
+          'Error al conectar con la API de Render:',
+          error
+        );
 
         if (manual) {
           alert(
-            'No se pudo conectar con el servidor. Revisa los logs de Render.'
+            'No se pudo conectar con el servidor. ' +
+            'Revisa los logs de Render.'
           );
         }
 
@@ -306,6 +563,10 @@
         }
       }
     }
+
+    // =========================================================
+    // DISTRIBUCIÓN Y CONTADORES DEL TABLERO
+    // =========================================================
 
     function renderKanban(records) {
       const colPendiente = document.getElementById('colPendiente');
@@ -328,8 +589,10 @@
         const estado = normalizarEstado(fields);
 
         if (!isInitialLoad && !knownRecordIds.has(id)) {
-          // No anunciar una cancelada o completada como nueva reserva.
-          if (estado === 'Pendiente' || estado === 'Confirmada') {
+          if (
+            estado === 'Pendiente' ||
+            estado === 'Confirmada'
+          ) {
             newlyDetectedRecord = fields;
           }
         }
@@ -350,21 +613,23 @@
 
         } else {
           console.warn(
-            'Cita excluida del tablero por estado no reconocido:',
+            'Cita excluida por estado no reconocido:',
             id,
             fields['Estado'] || fields['Status']
           );
         }
       });
 
-      // Conserva el criterio original: fecha de creación más reciente.
+      // Conserva el criterio original:
+      // fecha de creación más reciente primero.
       listCerradas.sort((a, b) => {
         const fechaA = Date.parse(a.createdTime || '') || 0;
         const fechaB = Date.parse(b.createdTime || '') || 0;
+
         return fechaB - fechaA;
       });
 
-      // Las últimas tres del conjunto Completadas + Canceladas.
+      // Últimas tres del conjunto Completadas + Canceladas.
       const ultimasCerradas = listCerradas.slice(
         0,
         LIMITE_CITAS_CERRADAS
@@ -412,15 +677,16 @@
       document.getElementById('badgeColConfirmada').textContent = countC;
       document.getElementById('badgeColCompletada').textContent = countDone;
 
-      // Detalle del total sin añadir elementos ni alterar la distribución.
-      const totalCompletadas = listCerradas.filter(
-        record => normalizarEstado(record.fields) === 'Completada'
-      ).length;
+      const totalCompletadas = listCerradas.filter(record => {
+        return normalizarEstado(record.fields) === 'Completada';
+      }).length;
 
-      const totalCanceladas = listCerradas.length - totalCompletadas;
+      const totalCanceladas =
+        listCerradas.length - totalCompletadas;
 
       const detalle =
-        `${totalCompletadas} completadas y ${totalCanceladas} canceladas. ` +
+        `${totalCompletadas} completadas y ` +
+        `${totalCanceladas} canceladas. ` +
         `Se muestran hasta ${LIMITE_CITAS_CERRADAS} tarjetas.`;
 
       document.getElementById('countCompletada').title = detalle;
@@ -433,6 +699,10 @@
       isInitialLoad = false;
       lucide.createIcons();
     }
+
+    // =========================================================
+    // CREACIÓN DE TARJETAS
+    // =========================================================
 
     function createCardElement(recordId, fields, createdTime) {
       const estado = normalizarEstado(fields);
@@ -496,12 +766,18 @@
         fields['Date'] ||
         fields['Hora'];
 
+      // Búsqueda de respaldo.
+      // Excluye el campo hora-final y fechas de creación.
       if (!rawFecha) {
         for (const key of Object.keys(fields)) {
           const k = key.toLowerCase().trim();
 
           if (
-            (k.includes('fecha') || k.includes('date') || k.includes('hora')) &&
+            (
+              k.includes('fecha') ||
+              k.includes('date') ||
+              k.includes('hora')
+            ) &&
             !k.includes('creacion') &&
             !k.includes('creación') &&
             !k.includes('created') &&
@@ -525,7 +801,10 @@
           typeof rawFecha === 'string' &&
           (
             rawFecha.includes('T') ||
-            (rawFecha.includes('-') && rawFecha.length >= 8) ||
+            (
+              rawFecha.includes('-') &&
+              rawFecha.length >= 8
+            ) ||
             rawFecha.includes('/')
           )
         ) {
@@ -533,18 +812,22 @@
 
           if (!isNaN(parsedDate.getTime())) {
             const hasTime =
-              rawFecha.includes('T') || rawFecha.includes(':');
+              rawFecha.includes('T') ||
+              rawFecha.includes(':');
 
-            fechaAgendada = parsedDate.toLocaleDateString('es-ES', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-              ...(hasTime ? {
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-              } : {})
-            });
+            fechaAgendada = parsedDate.toLocaleDateString(
+              'es-ES',
+              {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                ...(hasTime ? {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: true
+                } : {})
+              }
+            );
 
           } else {
             fechaAgendada = String(rawFecha);
@@ -562,14 +845,18 @@
         const fechaCreacion = new Date(createdTime);
 
         if (!isNaN(fechaCreacion.getTime())) {
-          fechaCreacionTexto = fechaCreacion.toLocaleDateString('es-ES', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          });
+          fechaCreacionTexto = fechaCreacion.toLocaleDateString(
+            'es-ES',
+            {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true
+            }
+          );
+
         } else {
           fechaCreacionTexto = String(createdTime);
         }
@@ -584,7 +871,6 @@
       const card = document.createElement('div');
       card.id = `card-${recordId}`;
 
-      // Las demás tarjetas conservan exactamente su clase original.
       card.className = esCancelada
         ? 'bg-slate-900/90 border border-slate-600/60 rounded-xl p-4 shadow-lg hover:border-slate-500 transition space-y-3'
         : 'bg-slate-950/90 border border-slate-800 rounded-xl p-4 shadow-lg hover:border-slate-700 transition space-y-3';
@@ -601,7 +887,11 @@
 
         actionButtons = `
           <div class="pt-2 border-t border-slate-800/80 flex items-center justify-end">
-            <button data-next-status="Completada" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-emerald-600/20 transition">
+            <button
+              type="button"
+              data-next-status="Completada"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-emerald-600/20 transition"
+            >
               <i data-lucide="check" class="w-3.5 h-3.5"></i>
               Completar Cita
             </button>
@@ -640,7 +930,7 @@
           </div>
         `;
 
-      } else {
+      } else if (estado === 'Pendiente') {
         estadoBadge = `
           <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
             PENDIENTE
@@ -649,21 +939,43 @@
 
         actionButtons = `
           <div class="pt-2 border-t border-slate-800/80 flex items-center justify-end">
-            <button data-next-status="Confirmada" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-blue-600/20 transition">
+            <button
+              type="button"
+              data-next-status="Confirmada"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow-md shadow-blue-600/20 transition"
+            >
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
               Confirmar
             </button>
           </div>
         `;
+
+      } else {
+        estadoBadge = `
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40">
+            ESTADO NO RECONOCIDO
+          </span>
+        `;
       }
 
-      // Solo las canceladas cambian su paleta a gris.
-      const nombreColor = esCancelada ? 'text-slate-300' : 'text-white';
-      const servicioColor = esCancelada ? 'text-slate-400' : 'text-emerald-400';
-      const telefonoIconColor = esCancelada ? 'text-slate-400' : 'text-emerald-400';
-      const tecnicoIconColor = esCancelada ? 'text-slate-400' : 'text-blue-400';
-      const tecnicoColor = esCancelada ? 'text-slate-300' : 'text-white';
-      const fechaIconColor = esCancelada ? 'text-slate-400' : 'text-amber-400';
+      // Solo las canceladas utilizan una paleta gris.
+      const nombreColor =
+        esCancelada ? 'text-slate-300' : 'text-white';
+
+      const servicioColor =
+        esCancelada ? 'text-slate-400' : 'text-emerald-400';
+
+      const telefonoIconColor =
+        esCancelada ? 'text-slate-400' : 'text-emerald-400';
+
+      const tecnicoIconColor =
+        esCancelada ? 'text-slate-400' : 'text-blue-400';
+
+      const tecnicoColor =
+        esCancelada ? 'text-slate-300' : 'text-white';
+
+      const fechaIconColor =
+        esCancelada ? 'text-slate-400' : 'text-amber-400';
 
       card.innerHTML = `
         <div class="flex items-start justify-between gap-2">
@@ -671,11 +983,13 @@
             <h4 class="text-sm font-bold ${nombreColor} tracking-wide">
               ${escapeHtml(cliente)}
             </h4>
+
             <div class="flex items-center gap-1 text-xs ${servicioColor} font-medium mt-0.5">
               <i data-lucide="wrench" class="w-3 h-3"></i>
               <span>${escapeHtml(servicio)}</span>
             </div>
           </div>
+
           ${estadoBadge}
         </div>
 
@@ -691,7 +1005,9 @@
             <i data-lucide="user-cog" class="w-3.5 h-3.5 ${tecnicoIconColor}"></i>
             <span>
               Técnico:
-              <strong class="${tecnicoColor}">${escapeHtml(tecnico)}</strong>
+              <strong class="${tecnicoColor}">
+                ${escapeHtml(tecnico)}
+              </strong>
             </span>
           </div>
 
@@ -699,14 +1015,18 @@
             <i data-lucide="calendar" class="w-3.5 h-3.5 ${fechaIconColor}"></i>
             <span>
               Fecha Cita:
-              <strong class="text-slate-200">${escapeHtml(fechaAgendada)}</strong>
+              <strong class="text-slate-200">
+                ${escapeHtml(fechaAgendada)}
+              </strong>
             </span>
           </div>
 
           ${fechaCreacionTexto ? `
             <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
               <i data-lucide="clock" class="w-3 h-3"></i>
-              <span>Registrado: ${escapeHtml(fechaCreacionTexto)}</span>
+              <span>
+                Registrado: ${escapeHtml(fechaCreacionTexto)}
+              </span>
             </div>
           ` : ''}
 
@@ -720,8 +1040,9 @@
         ${actionButtons}
       `;
 
-      // Conserva las acciones originales sin insertar el ID en JavaScript HTML.
-      const actionButton = card.querySelector('[data-next-status]');
+      const actionButton = card.querySelector(
+        '[data-next-status]'
+      );
 
       if (actionButton) {
         actionButton.addEventListener('click', () => {
@@ -735,11 +1056,20 @@
       return card;
     }
 
+    // =========================================================
+    // ACTUALIZACIÓN DE ESTADO DESDE EL DASHBOARD
+    // =========================================================
+
     async function updateRecordStatus(recordId, newStatus) {
-      const card = document.getElementById(`card-${recordId}`);
+      const card = document.getElementById(
+        `card-${recordId}`
+      );
 
       if (card) {
-        card.classList.add('opacity-50', 'pointer-events-none');
+        card.classList.add(
+          'opacity-50',
+          'pointer-events-none'
+        );
       }
 
       try {
@@ -747,9 +1077,14 @@
           `${API_BASE_URL}/${encodeURIComponent(recordId)}`,
           {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json'
+            },
             body: JSON.stringify({
-              fields: { 'Estado': newStatus }
+              fields: {
+                'Estado': newStatus
+              }
             })
           }
         );
@@ -761,11 +1096,21 @@
         }
 
       } catch (error) {
-        console.error('Error al actualizar estado:', error);
-        alert('No se pudo actualizar el estado en Airtable.');
+        console.error(
+          'Error al actualizar estado:',
+          error
+        );
+
+        alert(
+          'No se pudo comprobar la actualización del estado. ' +
+          'Sincroniza el tablero antes de volver a intentarlo.'
+        );
 
         if (card) {
-          card.classList.remove('opacity-50', 'pointer-events-none');
+          card.classList.remove(
+            'opacity-50',
+            'pointer-events-none'
+          );
         }
 
         return;
@@ -780,16 +1125,25 @@
         );
 
         if (card) {
-          card.classList.remove('opacity-50', 'pointer-events-none');
+          card.classList.remove(
+            'opacity-50',
+            'pointer-events-none'
+          );
         }
       }
     }
+
+    // =========================================================
+    // BANNER DE NUEVAS CITAS
+    // =========================================================
 
     function triggerLiveBanner(fields) {
       const banner = document.getElementById('liveBanner');
       const text = document.getElementById('liveBannerText');
 
-      let cliente = fields['Cliente_Nombre'] || fields['Nombre'];
+      let cliente =
+        fields['Cliente_Nombre'] ||
+        fields['Nombre'];
 
       if (!cliente && typeof fields['Cliente'] === 'string') {
         cliente = fields['Cliente'];
@@ -798,7 +1152,9 @@
       cliente = cliente || 'Nuevo Cliente';
 
       const servicio =
-        fields['Bicicleta'] || fields['Servicio'] || 'Servicio General';
+        fields['Bicicleta'] ||
+        fields['Servicio'] ||
+        'Servicio General';
 
       const fecha =
         fields['Fecha- Hora'] ||
@@ -817,17 +1173,198 @@
         clearTimeout(bannerTimer);
       }
 
-      bannerTimer = setTimeout(dismissBanner, 12000);
+      bannerTimer = setTimeout(
+        dismissBanner,
+        12000
+      );
     }
 
     function dismissBanner() {
-      document.getElementById('liveBanner').classList.add('hidden');
+      document.getElementById('liveBanner')
+        .classList.add('hidden');
 
       if (bannerTimer) {
         clearTimeout(bannerTimer);
         bannerTimer = null;
       }
     }
+
+    // =========================================================
+    // FORMULARIO DE NUEVOS CLIENTES
+    // =========================================================
+
+    function showClientMessage(message, success = false) {
+      const element = document.getElementById(
+        'clientFormMessage'
+      );
+
+      element.textContent = message;
+
+      element.className = success
+        ? 'text-xs text-emerald-400'
+        : 'text-xs text-amber-400';
+    }
+
+    function openClientModal() {
+      if (savingClient) {
+        return;
+      }
+
+      const modal = document.getElementById('clientModal');
+
+      document.getElementById('newClientForm').reset();
+
+      const message = document.getElementById(
+        'clientFormMessage'
+      );
+
+      message.textContent = '';
+      message.className = 'hidden text-xs';
+
+      if (!modal.open) {
+        modal.showModal();
+      }
+
+      lucide.createIcons();
+    }
+
+    function closeClientModal() {
+      if (savingClient) {
+        return;
+      }
+
+      document.getElementById('clientModal').close();
+    }
+
+    function setClientFormBusy(busy) {
+      savingClient = busy;
+
+      document.querySelectorAll(
+        '#newClientForm input, ' +
+        '#newClientForm button, ' +
+        '#closeClientModalButton'
+      ).forEach(element => {
+        element.disabled = busy;
+      });
+
+      document.getElementById(
+        'saveClientButtonText'
+      ).textContent = busy
+        ? 'Guardando...'
+        : 'Guardar cliente';
+    }
+
+    async function saveNewClient(event) {
+      event.preventDefault();
+
+      if (savingClient) {
+        return;
+      }
+
+      const form = event.currentTarget;
+
+      if (!form.reportValidity()) {
+        return;
+      }
+
+      const nombre = document.getElementById(
+        'clientName'
+      ).value.trim();
+
+      const telefono = document.getElementById(
+        'clientPhone'
+      ).value.trim();
+
+      const email = document.getElementById(
+        'clientEmail'
+      ).value.trim();
+
+      const digitos = telefono.replace(/\D/g, '');
+
+      if (!nombre) {
+        showClientMessage(
+          'Escribe el nombre del cliente.'
+        );
+        return;
+      }
+
+      if (
+        !/^[+\d\s().-]+$/.test(telefono) ||
+        digitos.length < 10 ||
+        digitos.length > 15
+      ) {
+        showClientMessage(
+          'Introduce un teléfono válido de entre 10 y 15 dígitos.'
+        );
+        return;
+      }
+
+      setClientFormBusy(true);
+      showClientMessage('Guardando cliente...');
+
+      try {
+        const response = await fetch(CLIENTS_API_URL, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            nombre,
+            telefono,
+            email
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          if (response.status === 404) {
+            showClientMessage(
+              'La ruta /api/clientes no está disponible. ' +
+              'Debe implementarse en el backend.'
+            );
+
+          } else {
+            showClientMessage(
+              data.error ||
+              'No se pudo completar el registro. ' +
+              'Verifica Airtable antes de repetir.'
+            );
+          }
+
+          return;
+        }
+
+        if (!data.recordId) {
+          showClientMessage(
+            'El servidor respondió sin un identificador. ' +
+            'Verifica Airtable antes de repetir.'
+          );
+          return;
+        }
+
+        form.reset();
+
+        showClientMessage(
+          'Cliente registrado correctamente.',
+          true
+        );
+
+      } catch (error) {
+        showClientMessage(
+          'No fue posible comprobar el resultado. ' +
+          'Verifica Airtable antes de volver a guardar.'
+        );
+
+      } finally {
+        setClientFormBusy(false);
+      }
+    }
+
+    // =========================================================
+    // ESCAPE DE TEXTO PARA HTML
+    // =========================================================
 
     function escapeHtml(str) {
       if (str === null || str === undefined) {
@@ -842,8 +1379,10 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Compatibilidad con el bloque de idiomas original.
-    // No añade un selector ni cambia el diseño.
+    // =========================================================
+    // COMPATIBILIDAD CON EL BLOQUE DE IDIOMAS ORIGINAL
+    // =========================================================
+
     const translations = {
       es: {
         status1: 'Pendiente',
@@ -858,32 +1397,51 @@
     };
 
     function setLanguage(lang) {
-      const selectedLang = translations[lang] ? lang : 'es';
+      const selectedLang = translations[lang]
+        ? lang
+        : 'es';
 
-      localStorage.setItem('preferredLang', selectedLang);
+      localStorage.setItem(
+        'preferredLang',
+        selectedLang
+      );
 
-      document.querySelectorAll('[data-key]').forEach(el => {
-        const key = el.getAttribute('data-key');
-        const translation = translations[selectedLang][key];
+      document.querySelectorAll('[data-key]')
+        .forEach(element => {
+          const key = element.getAttribute('data-key');
 
-        if (translation) {
-          el.innerText = translation;
-        }
-      });
+          const translation =
+            translations[selectedLang][key];
+
+          if (translation) {
+            element.innerText = translation;
+          }
+        });
     }
 
     window.addEventListener('load', () => {
-      // El HTML original no contiene este selector.
-      const selector = document.getElementById('lang-selector');
+      // No modifica el diseño ni exige un selector de idiomas.
+      const selector = document.getElementById(
+        'lang-selector'
+      );
 
       if (!selector) {
         return;
       }
 
-      const savedLang = localStorage.getItem('preferredLang');
-      const browserLang = navigator.language.startsWith('en') ? 'en' : 'es';
+      const savedLang = localStorage.getItem(
+        'preferredLang'
+      );
+
+      const browserLang = navigator.language.startsWith('en')
+        ? 'en'
+        : 'es';
+
       const preferredLang = savedLang || browserLang;
-      const langToUse = translations[preferredLang] ? preferredLang : 'es';
+
+      const langToUse = translations[preferredLang]
+        ? preferredLang
+        : 'es';
 
       selector.value = langToUse;
       setLanguage(langToUse);
